@@ -1,0 +1,65 @@
+```{r}
+if(!require(pacman)) install.packages("pacman")
+pacman::p_load(ggplot2, dplyr)
+```
+
+
+```{r}
+df <- read.csv2("Banco de Dados 7.csv")
+View(df)
+glimpse(df)
+```
+
+
+```{r}
+df <- df |> 
+  mutate(dif = Professor1 - Professor4,
+         media = (Professor1 + Professor4)/2) 
+```
+
+
+```{r}
+# Definindo as linhas do gráfico
+
+linha_central <- mean(df$dif, na.rm = T)
+linha_sup <- mean(df$dif, na.rm = T) + 1.96 * sd(df$dif, na.rm = T)
+linha_inf <- mean(df$dif, na.rm = T) - 1.96 * sd(df$dif, na.rm = T)
+```
+
+
+```{r}
+# Transformando em casa decimais
+
+rot_central <- scales::number(linha_central, decimal.mark = ",",
+                              accuracy = 0.01)
+rot_sup <- scales::number(linha_sup, decimal.mark = ",",
+                          accuracy = 0.01)
+rot_inf <- scales::number(linha_inf, decimal.mark = ",",
+                          accuracy = 0.01)
+```
+
+
+```{r}
+ggplot(df, aes(x = media, y = dif)) +
+  geom_hline(yintercept = 0, color = "grey50") +
+  geom_hline(yintercept = c(linha_sup, linha_central, linha_inf),
+             linetype = "dashed") +
+  annotate(geom = "text", label = c(rot_sup, rot_central, rot_inf),
+           y = c(linha_sup, linha_central, linha_inf), x = Inf,
+           hjust = 1.1, size = 3, vjust = 1.4) +
+  annotate(geom = "text", label = c("+1,96 DP", "Média", "-1,96 DP"),
+           y = c(linha_sup, linha_central, linha_inf), x = Inf,
+           hjust = 1.1, size = 3, vjust = -0.5) +
+  geom_point() +
+  scale_x_continuous(expand = expansion(mult = c(0.05, 0.25)))+
+  labs(y = "Diferença (Professor 1 - Professor 4)",
+       x = "Média entre Professor 1 e Professor 4") +
+  theme_classic()
+
+ggsave(
+  "bland.jpg",
+  width = 5,
+  height = 3.3,
+  dpi = 400
+)
+```

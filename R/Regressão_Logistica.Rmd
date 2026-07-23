@@ -1,0 +1,229 @@
+```{r}
+if(!require(pacman)) install.packages("pacman")
+library(pacman)
+
+pacman::p_load(dplyr, psych, car, MASS, DescTools, QuantPsyc, ggplot2)
+```
+
+
+```{r}
+df <- read.csv2("Banco de Dados 13.csv",
+                   stringsAsFactors = TRUE,
+                   fileEncoding = "Latin1")
+View(df)
+```
+
+
+```{r}
+# Análise dsas frequências das categorias da VD
+table(df$Cancer)
+summary(df) 
+```
+
+
+```{r}
+# Checagem das categorias de referência
+levels(df$Cancer) ## Não =  categoria de referência
+levels(df$Hab_Fumar) ## Não = categoria de referência
+```
+
+
+```{r}
+# 1. Variável dependente dicotômica (categoruas mutuamente exclusivas)
+# 2. Independência das observações (sem medidas repetidas)
+
+mod <- glm(Cancer ~ Estresse + Hab_Fumar, # Consrução do modelo
+           family = binomial(link = "logit"), data = df)
+```
+
+
+```{r}
+# 3. Ausência de outliers / pontos de alavancagem
+plot(mod, which = 5)
+
+summary(stdres(mod))
+```
+
+
+```{r}
+# Ausência de Multicolinearidade
+
+pairs.panels(df) # Multicolinearidade: r > 0.9(ou 0.8)
+
+
+vif(mod) # Multicolinearidade: VIF > 10
+```
+
+
+```{r}
+# Relação Linear entre cada VI contínua e o logito da VD
+## Interação entre a VI contínua e o seu log não significativa (Box-TidWell)
+
+intlog <- df$Estresse * log(df$Estresse)
+
+df$intlog <- intlog
+
+modint <- glm(Cancer ~ Hab_Fumar + Estresse + intlog,
+              family = binomial(link = 'logit'), data = df)
+
+summary(modint)
+
+
+```
+
+
+```{r}
+# Cálculo do logito
+
+logito <- mod$linear.predictors
+
+# Outra opção para o cálculo do logito:
+# prob <- predict(mod, type = "response")
+# logito <- log(prob/(1-prob))
+
+df$logito <- logito
+
+```
+
+
+```{r}
+# Análise da regressão linear
+
+ggplot(df, aes(logito, Estresse)) +
+  geom_point(size = 0.5, alpha = 0.5) +
+  geom_smooth(method = "loess") +
+  theme_classic()
+```
+
+
+```{r}
+# Análise do modelo
+
+Anova(mod, type='II', test = "Wald") # Overall effects
+
+```
+
+
+```{r}
+summary(mod)
+``` 
+
+
+```{r}
+# Obtenção das razões de chance com IC 95% (usando log-likelihood)
+exp(cbind(OR = coef(mod), confint(mod)))
+
+# Obtenção das razões de chance com IC 95% (Usando erro padrão = SPSS)
+exp(cbind(OR = coef(mod), confint.default(mod)))
+```
+
+
+```{r}
+# Criação e análise de um segundo modelo
+
+mod2 <- glm(Cancer ~ Hab_Fumar, 
+            family = binomial(link = 'logit'), data = df)
+```
+
+
+```{r}
+# Overall effects
+
+Anova(mod2, type = "II", test = "Wald")
+```
+
+
+```{r}
+## Efeitos especificos
+summary(mod2)
+```
+
+
+```{r}
+# Obtenção das razões de chance com IC 95% (usando log-likelihood)
+exp(cbind(OR = coef(mod2), confint(mod2)))
+
+# Obtenção das razões de chance com IC 95% (Usando erro padrão = SPSS)
+exp(cbind(OR = coef(mod2), confint.default(mod2)))
+
+```
+
+
+```{r}
+# Avaliação da qualidade e comparação de modelos
+# Pseudo R-Quadrado
+
+PseudoR2(mod, which = "Nagelkerke")
+
+PseudoR2(mod2, which = "Nagelkerke")
+
+```
+
+
+```{r}
+# Comparação de modelos
+
+# AIC e BIC
+
+AIC(mod, mod2)
+BIC(mod, mod2)
+```
+
+
+```{r}
+# Qui-quadrado
+anova(mod2, mod, test = "Chisq")
+```
+
+
+```{r}
+# Tabela de Classificação
+ClassLog(mod, df$Cancer)
+ClassLog(mod2, df$Cancer)
+```
+
+
+```{r}
+# Como modificar as categorias de referencia?
+levels(df$Hab_Fumar)
+
+df$Hab_Fumar <- relevel(df$Hab_Fumar, ref = "Sim")
+```
+
+
+```{r}
+# ATENÇÃO: Necessário rodar o modelo novamente!
+
+levels(df$Cancer)
+
+df$Cancer <- relevel(df$Cancer, ref = "Sim")
+```
+
+
+```{r}
+```
+
+
+```{r}
+```
+
+
+```{r}
+```
+
+
+```{r}
+```
+
+
+```{r}
+```
+
+
+```{r}
+```
+
+
+```{r}
+```
+

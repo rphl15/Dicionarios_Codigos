@@ -1,0 +1,215 @@
+```{r}
+if(!require(pacman)){install.packages("pacman")}
+pacman::p_load(tidyverse, readxl, survival, ggfortify,
+               survminer, ggsurvfit)
+```
+
+
+```{r}
+df <- readxl::read_excel("Análise sobrevivência.xlsx")
+View(df)
+```
+
+
+```{r}
+## Diferença de tempo entre variaveis de tempo
+df$tempo <- as.numeric(difftime(df$`Data Final`, df$`Data Inicial`,
+                                units = "days")) # Por dia (podendo ser por segundo,etc)
+```
+
+
+```{r}
+glimpse(df)
+```
+
+
+```{r}
+# Transformando em colunas em factor(Categórico)
+df[,c(2,4,5)] <- lapply(df[,c(2,4,5)], factor)
+```
+
+
+```{r}
+########################################### Análise de Sobrevivência #############################################
+```
+
+
+```{r}
+# Curva de Sobrevivência para toda a amostra
+## Estimador Kaplan-Meier
+
+ekm <- survfit(Surv(tempo, Status) ~ 1, data = df)
+```
+
+
+```{r}
+ekm
+summary(ekm)
+```
+
+
+```{r}
+# Curva - opção 1 (ggfortify)
+autoplot(ekm, censor = T, conf.int.alpha = 0.3, conf.int.fill = "cadetblue",
+         surv.colour = "cadetblue", censor.colour = "black") +
+  coord_cartesian(ylim = c(0,1))+
+  scale_x_continuous(breaks = seq(0, 2250, by = 400)) +
+  labs(x = "Tempo (dias)", y = "Probabilidade de sobrevivência") +
+  theme_bw()
+```
+
+
+```{r}
+## Curva - opção 2 (survminer)
+## https://rpkgs.datanovia.com/survminer/
+ggsurvplot(ekm,
+           conf.int = TRUE,
+           risk.table = "abs_pct",
+           risk.table.col = "black",
+           break.time.by = 250,
+           risk.table.title = "Quantidade em risco - n (%)",
+           risk.table.fontsize = 3,
+           risk.table.y.text = F,
+           ggtheme = theme_bw(),
+           xlab = "Tempo (dias)",
+           ylab = "Probabilidade de sobrevivência",
+           legend.title = "",
+           legend.labs = "Todos",
+           surv.median.line = "hv"
+           )
+```
+
+```{r}
+## Curva - opção 3 (ggsurvfit)
+## https://www.danieldsjoberg.com/ggsurvfit/articles/gallery.html
+
+ggsurvfit(ekm, color = "cadetblue") +
+  add_confidence_interval(fill = "cadetblue") +
+  add_risktable(stats_label = c("Em risco", "Eventos")) +
+  scale_ggsurvfit(x_scales = list(breaks = seq(0, 2250, by = 250))) +
+  add_quantile(y_value = 0.5, linetype = "dashed", color = "grey30") +
+  labs(x = "Tempo (dias)", y = "Probabilidade de sobrevivência") +
+  theme(axis.title = element_text(size = 11),
+        axis.title.x = element_text(margin = margin(5,5,15,5)))
+
+
+```
+
+
+```{r}
+## Curva de acordo com uma variável + comparação entre os grupos por log-rank
+
+ekm_trt <- survfit(Surv(tempo, Status) ~ Tratamento,
+                   data = df)
+```
+
+
+```{r}
+ekm_trt
+summary(ekm_trt)
+```
+
+
+```{r}
+survdiff(Surv(tempo, Status) ~ Tratamento, data = df, rho = 0)
+# rho = 0 -> equivale ao teste log-rank (= teste Mantel-Haenszel)
+# rho = 1 -> equivale ao teste Peto & Peto
+```
+
+
+```{r}
+# Curva - opção 1 (ggfortify)
+autoplot(ekm_trt, censor = T, surv.colour = 'strata',
+         censor.colour = "strata") +
+  coord_cartesian(ylim = c(0,1)) +
+  scale_x_continuous(breaks = seq(0, 2250, by = 250)) +
+  labs(y = "Probabilidade de sobrevivência", x = "Tempo (dias)",
+       color = "Tratamento", fill = "Tratamento") +
+  theme_bw() +
+  # theme(legend.position = "bottom", # Colocar legenda embaixo do gráfico
+  #       legend.box = "horizontal") +
+  guides(color = guide_legend(title.position = "top", title.hjust = 0.5))
+```
+
+
+```{r}
+## Curva - opção 2 (survminer)
+## https://rpkgs.datanovia.com/survminer/
+ggsurvplot(ekm_trt,
+           conf.int = TRUE,
+           pval = TRUE,
+           risk.table = "abs_pct",
+           risk.table.col = "black",
+           break.time.by = 250,
+           risk.table.fontsize = 3,
+           risk.table.title = "Quantidade em risco - n (%)",
+           risk.table.y.text = F,
+           ggtheme = theme_bw(),
+           xlab = "Tempo (dias)",
+           ylab = "Probabilidade de sobrevivência")
+```
+
+
+```{r}
+```
+
+
+```{r}
+```
+
+
+```{r}
+```
+
+
+```{r}
+```
+
+
+```{r}
+```
+
+
+```{r}
+```
+
+
+```{r}
+```
+
+
+```{r}
+```
+
+
+```{r}
+```
+
+
+```{r}
+```
+
+
+```{r}
+```
+
+
+```{r}
+```
+
+
+```{r}
+```
+
+
+```{r}
+```
+
+
+```{r}
+```
+
+
+```{r}
+```
+

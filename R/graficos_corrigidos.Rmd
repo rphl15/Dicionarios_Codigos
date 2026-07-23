@@ -1,0 +1,157 @@
+---
+title: "Gráficos de métricas com IC de Wilson"
+output: html_document
+---
+
+# IMPORTANTE
+#
+# Antes de rodar estes blocos, rode primeiro os blocos que já existem no seu
+# arquivo original ATÉ criar a "tabela_ic" (o bloco que calcula os
+# _ic_inf e _ic_sup com a função calcular_ic_binomial).
+#
+# Todos os gráficos abaixo usam "tabela_ic" e as colunas de IC já prontas.
+# O erro do gráfico antigo era usar:
+#     geom_errorbar(stat = "summary", fun.data = "mean_cl_normal")
+# Isso pede pro ggplot calcular um IC da média entre linhas, mas cada
+# combinação protocolo+momento tem só 1 linha -> barra some.
+# A correção é passar ymin/ymax das colunas de IC que você já calculou.
+
+
+```{r sensibilidade}
+ggplot(tabela_ic,
+       aes(x = momento_analisado,
+           y = sensibilidade,
+           color = coluna_analisada,
+           group = coluna_analisada)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2.5) +
+  geom_errorbar(aes(ymin = sens_ic_inf,
+                    ymax = sens_ic_sup),
+                width = 4, linewidth = 0.6) +
+  facet_wrap(~coluna_analisada, ncol = 1) +
+  labs(
+    title = "Sensibilidade",
+    x = "Momento analisado (min)",
+    y = "Sensibilidade"
+  ) +
+  theme_bw() +
+  theme(legend.position = "none",
+        plot.title = element_text(hjust = 0.5))
+
+ggsave(
+  filename = "G:/Drives compartilhados/Qualidade/PROJETOS CIENTÍFICOS/SPOTON/analise1/Trabalho anestesias crianças/Gráficos/sensibilidade.jpg",
+  height = 30, width = 20, units = "cm", dpi = 600
+)
+```
+
+
+```{r especificidade}
+ggplot(tabela_ic,
+       aes(x = momento_analisado,
+           y = especificidade,
+           color = coluna_analisada,
+           group = coluna_analisada)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2.5) +
+  geom_errorbar(aes(ymin = espec_ic_inf,
+                    ymax = espec_ic_sup),
+                width = 4, linewidth = 0.6) +
+  facet_wrap(~coluna_analisada, ncol = 1) +
+  labs(
+    title = "Especificidade",
+    x = "Momento analisado (min)",
+    y = "Especificidade"
+  ) +
+  theme_bw() +
+  theme(legend.position = "none",
+        plot.title = element_text(hjust = 0.5))
+
+ggsave(
+  filename = "G:/Drives compartilhados/Qualidade/PROJETOS CIENTÍFICOS/SPOTON/analise1/Trabalho anestesias crianças/Gráficos/especificidade.jpg",
+  height = 30, width = 20, units = "cm", dpi = 600
+)
+```
+
+
+```{r vpp}
+ggplot(tabela_ic,
+       aes(x = momento_analisado,
+           y = vpp,
+           color = coluna_analisada,
+           group = coluna_analisada)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2.5) +
+  geom_errorbar(aes(ymin = vpp_ic_inf,
+                    ymax = vpp_ic_sup),
+                width = 4, linewidth = 0.6) +
+  facet_wrap(~coluna_analisada, ncol = 1) +
+  labs(
+    title = "VPP - Valor Preditivo Positivo",
+    x = "Momento analisado (min)",
+    y = "VPP"
+  ) +
+  theme_bw() +
+  theme(legend.position = "none",
+        plot.title = element_text(hjust = 0.5))
+
+ggsave(
+  filename = "G:/Drives compartilhados/Qualidade/PROJETOS CIENTÍFICOS/SPOTON/analise1/Trabalho anestesias crianças/Gráficos/vpp.jpg",
+  height = 30, width = 20, units = "cm", dpi = 600
+)
+```
+
+
+```{r vpn}
+ggplot(tabela_ic,
+       aes(x = momento_analisado,
+           y = vpn,
+           color = coluna_analisada,
+           group = coluna_analisada)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2.5) +
+  geom_errorbar(aes(ymin = vpn_ic_inf,
+                    ymax = vpn_ic_sup),
+                width = 4, linewidth = 0.6) +
+  facet_wrap(~coluna_analisada, ncol = 1) +
+  labs(
+    title = "VPN - Valor Preditivo Negativo",
+    x = "Momento analisado (min)",
+    y = "VPN"
+  ) +
+  theme_bw() +
+  theme(legend.position = "none",
+        plot.title = element_text(hjust = 0.5))
+
+ggsave(
+  filename = "G:/Drives compartilhados/Qualidade/PROJETOS CIENTÍFICOS/SPOTON/analise1/Trabalho anestesias crianças/Gráficos/vpn.jpg",
+  height = 30, width = 20, units = "cm", dpi = 600
+)
+```
+
+
+```{r acuracia}
+ggplot(tabela_ic,
+       aes(x = momento_analisado,
+           y = acuracia,
+           color = coluna_analisada,
+           group = coluna_analisada)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2.5) +
+  geom_errorbar(aes(ymin = acuracia_ic_inf,
+                    ymax = acuracia_ic_sup),
+                width = 4, linewidth = 0.6) +
+  facet_wrap(~coluna_analisada, ncol = 1) +
+  labs(
+    title = "Acurácia",
+    x = "Momento analisado (min)",
+    y = "Acurácia"
+  ) +
+  theme_bw() +
+  theme(legend.position = "none",
+        plot.title = element_text(hjust = 0.5))
+
+ggsave(
+  filename = "G:/Drives compartilhados/Qualidade/PROJETOS CIENTÍFICOS/SPOTON/analise1/Trabalho anestesias crianças/Gráficos/acuracia.jpg",
+  height = 30, width = 20, units = "cm", dpi = 600
+)
+```

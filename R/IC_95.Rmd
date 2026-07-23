@@ -1,0 +1,89 @@
+```{r}
+library(MASS)
+library(TeachingDemos)
+library(BSDA)
+```
+
+
+```{r}
+head(survey)
+```
+
+
+```{r}
+df = survey$Height
+df
+```
+
+
+```{r}
+# Calcular IC - População Variância CONHECIDA
+
+# Média
+mean(df, na.rm = TRUE)
+
+# Variância
+var(df, na.rm = TRUE)
+
+# Raiz da variancia (Desvio Padrão)
+sqrt(var(df, na.rm = TRUE))
+
+# Desvio Padrão
+sd(df, na.rm = TRUE)
+
+# Removendo os NA da base de dados
+df1 = na.omit(survey$Height)
+
+n = length(df1)
+sigma = 9.84
+
+# Erro Padrão - Média (Standard error of the man)
+epm = sigma/sqrt(n)
+epm
+
+# Margem de Erro
+E = qnorm(.975)*epm
+E
+
+# Média (X_barra)
+x_b = mean(df1)
+x_b
+
+# Limite inferior e superior
+x_b + c(-E, E)
+
+# Outra forma de realizar o IC 95% por meio do Teste Z
+z.test(height.response, sigma.x = sigma)
+```
+
+
+```{r}
+# Calcular IC 95% conhecendo a média e desvio padrão de uma amostra 
+
+# Média
+med_amostra <- 8
+
+# Desvio Padrão
+sd_amostra <- 3
+
+# Tamanho
+n <- 40
+
+```
+
+
+```{r}
+```
+
+
+```{r}
+```
+
+
+```{r}
+```
+
+
+```{r}
+```
+

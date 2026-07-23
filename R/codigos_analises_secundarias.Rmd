@@ -1,0 +1,216 @@
+```{r}
+if(!require(pacman)) install.packages("pacman")
+library(pacman)
+
+pacman::p_load(dplyr, gpplot, readxl, tidyr, tidyverse, readxl, survival, ggfortify,
+               survminer, ggsurvfit)
+```
+
+
+```{r}
+df <- read_excel("Dados_RPA.xlsx", sheet = "Kaplan-Meier")
+View(df)
+```
+
+```{r}
+library(stringr)
+normalize_column_names <- function(df){
+  # Remover acentuação
+  colnames(df) <- iconv(colnames(df), from = "UTF-8", to = "ASCII//TRANSLIT")
+  # Converter para minúsculas
+  colnames(df) <- tolower(colnames(df))
+  # Substituir espaços por underscores
+  colnames(df) <- str_replace_all(colnames(df), " ", "_")
+  # Remover caracteres especiais, mantendo apenas letras, números e underscores
+  colnames(df) <- gsub("[^a-z0-9_]", "", colnames(df))
+  # Substituir múltiplos underscores consecutivos por um único underscore
+  colnames(df) <- gsub("+", "", colnames(df))
+  # Remover underscores no início ou fim dos nomes de colunas
+  colnames(df) <- gsub("^|$", "", colnames(df))
+  # Remove números das colunas
+  colnames(df) <- gsub("^[0-9]+_", "", colnames(df))
+  return(df)
+}
+df = normalize_column_names(df)
+```
+
+```{r}
+glimpse(df)
+```
+```{r}
+df_ak <- subset(df, Escala %in% c("Real", "AK"))
+df_rass <- subset(df, Escala %in% c("Real", "RASS"))
+df_sampe <- subset(df, Escala %in% c("Real", "SAMPE"))
+df_flacc <- subset(df, Escala %in% c("Real", "FLACC"))
+df_steward <- subset(df, Escala %in% c("Real", "Steward"))
+df_padss <- subset(df, Escala %in% c("Real", "PADSS"))
+```
+
+```{r}
+kco <- survfit(Surv(Tempo, Eventos ) ~ Escala, data = df)
+```
+
+```{r}
+kco_ak <- survfit(Surv(Tempo, Eventos ) ~ Escala, data = df_ak)
+kco_rass <- survfit(Surv(Tempo, Eventos ) ~ Escala, data = df_rass)
+kco_sampe <- survfit(Surv(Tempo, Eventos ) ~ Escala, data = df_sampe)
+kco_padss <- survfit(Surv(Tempo, Eventos ) ~ Escala, data = df_padss)
+kco_flacc <- survfit(Surv(Tempo, Eventos ) ~ Escala, data = df_flacc)
+kco_steward <- survfit(Surv(Tempo, Eventos ) ~ Escala, data = df_steward)
+```
+
+
+```{r}
+summary(kco_ak)
+```
+
+
+```{r}
+summary(ak1)
+```
+
+
+```{r}
+ggsurvplot(kco_ak,
+           risk.table = "abs_pct",
+           risk.table.col = "black",
+           break.time.by = 15,
+           risk.table.title = "Quantidade de Pacientes com Alta na RPA - n (%)",
+           risk.table.y.text = F,
+           risk.table.fontsize = 3,
+           ggtheme = theme_bw(),
+           xlab = "Tempo em minutos",
+           ylab = "Probabilidade de Sobrevivência",
+           legend.title = "",
+           legend.labs = c("Ak", "Tempo Real")
+)
+```
+
+
+```{r}
+ggsurvplot(kco_rass,
+           risk.table = "abs_pct",
+           risk.table.col = "black",
+           break.time.by = 15,
+           risk.table.title = "Quantidade de Pacientes com Alta na RPA - n (%)",
+           risk.table.y.text = F,
+           risk.table.fontsize = 3,
+           ggtheme = theme_bw(),
+           xlab = "Tempo em minutos",
+           ylab = "Probabilidade de Sobrevivência",
+           legend.title = "",
+           legend.labs = c("RASS", "Tempo Real")
+)
+```
+
+
+```{r}
+ggsurvplot(kco_sampe,
+           risk.table = "abs_pct",
+           risk.table.col = "black",
+           break.time.by = 15,
+           risk.table.title = "Quantidade de Pacientes com Alta na RPA - n (%)",
+           risk.table.y.text = F,
+           risk.table.fontsize = 3,
+           ggtheme = theme_bw(),
+           xlab = "Tempo em minutos",
+           ylab = "Probabilidade de Sobrevivência",
+           legend.title = "",
+           legend.labs = c("SAMPE", "Tempo Real")
+)
+```
+
+
+```{r}
+ggsurvplot(kco_flacc,
+           risk.table = "abs_pct",
+           risk.table.col = "black",
+           break.time.by = 15,
+           risk.table.title = "Quantidade de Pacientes com Alta na RPA - n (%)",
+           risk.table.y.text = F,
+           risk.table.fontsize = 3,
+           ggtheme = theme_bw(),
+           xlab = "Tempo em minutos",
+           ylab = "Probabilidade de Sobrevivência",
+           legend.title = "",
+           legend.labs = c("FLACC", "Tempo Real")
+)
+```
+
+```{r}
+ggsurvplot(kco_steward,
+           risk.table = "abs_pct",
+           risk.table.col = "black",
+           break.time.by = 15,
+           risk.table.title = "Quantidade de Pacientes com Alta na RPA - n (%)",
+           risk.table.y.text = F,
+           risk.table.fontsize = 3,
+           ggtheme = theme_bw(),
+           xlab = "Tempo em minutos",
+           ylab = "Probabilidade de Sobrevivência",
+           legend.title = "",
+           legend.labs = c("Steward", "Tempo Real")
+)
+```
+
+
+```{r}
+ggsurvplot(kco_padss,
+           risk.table = "abs_pct",
+           risk.table.col = "black",
+           break.time.by = 15,
+           risk.table.title = "Quantidade de Pacientes com Alta na RPA - n (%)",
+           risk.table.y.text = F,
+           risk.table.fontsize = 3,
+           ggtheme = theme_bw(),
+           xlab = "Tempo em minutos",
+           ylab = "Probabilidade de Sobrevivência",
+           legend.title = "",
+           legend.labs = c("PADSS", "Tempo Real")
+)
+```
+
+
+```{r}
+```
+
+
+```{r}
+```
+
+
+```{r}
+```
+
+
+```{r}
+```
+
+
+```{r}
+```
+
+
+```{r}
+```
+
+
+```{r}
+```
+
+
+```{r}
+```
+
+
+```{r}
+```
+
+
+```{r}
+```
+
+
+```{r}
+```
+
